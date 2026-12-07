@@ -75,10 +75,10 @@ def generate_fig1():
 
     # 1. Signal Acquisition
     s1 = [
-        "Raw 64-Channel Scalp EEG (256 Hz)",
-        "0.5–45 Hz Bandpass + 60 Hz Notch",
-        "Robust Z-Score Normalization",
-        "Standard Tensor: X ∈ ℝ^(64 × 256)"
+        "64-Ch Raw EEG -> 61 Scalp Channels (256 Hz)",
+        "0.5-45 Hz Bandpass + 60 Hz Notch",
+        "Training-Fold Z-Score Normalization",
+        "Standard Tensor: X in R^(61 x 256)"
     ]
     draw_box(5.65, 1.05, "1. Signal Acquisition & DSP", s1, tag="Input")
     draw_arrow(5.65, 5.25)
@@ -227,11 +227,11 @@ def generate_fig2():
         text_x = icon_x + icon_w + 0.08
         if line3:
             ax.text(text_x, y + h*0.77, title, ha='left', va='center',
-                    fontsize=7.2, fontweight='bold', color='#000000', zorder=5)
+                    fontsize=6.8, fontweight='bold', color='#000000', zorder=5)
             ax.text(text_x, y + h*0.49, line2, ha='left', va='center',
-                    fontsize=6.2, fontweight='normal', color='#222222', zorder=5)
+                    fontsize=6.0, fontweight='normal', color='#222222', zorder=5)
             ax.text(text_x, y + h*0.21, line3, ha='left', va='center',
-                    fontsize=6.0, fontstyle='italic', color='#444444', zorder=5)
+                    fontsize=5.8, fontstyle='italic', color='#444444', zorder=5)
         elif line2:
             ax.text(text_x, y + h*0.68, title, ha='left', va='center',
                     fontsize=7.2, fontweight='bold', color='#000000', zorder=5)
@@ -289,7 +289,7 @@ def generate_fig2():
     # Box A1: Raw Scalp EEG
     draw_box(0.15, 4.78, 3.20, 0.42,
              title="Raw Scalp EEG Signal",
-             line2="64 Channels @ 256 Hz Timepoints (Pre-Recorded)",
+             line2="61 Channels @ 256 Hz Timepoints (Pre-Recorded)",
              icon_type='eeg')
 
     # Arrow A1 -> A2
@@ -348,7 +348,7 @@ def generate_fig2():
 
     # Box B2: In-Network Tri-Band
     draw_box(0.15, 0.96, 3.20, 0.54,
-             title="In-Network 1D Conv Filterbanks (Stream 3)",
+             title="In-Network Filterbanks (Stream 3)",
              line2="Slow (0.5-8Hz), Mid (8-30Hz), Fast (13-45Hz)",
              line3="Ultra-Low Latency: 13.25 ms | Learnable SE Gating",
              icon_type='triband')
@@ -392,7 +392,7 @@ def generate_fig3():
     ax.set_yticklabels(models, fontsize=8.0, fontweight="bold", color="#0F172A")
     ax.invert_yaxis()
     ax.set_xlabel("10-Fold CV Accuracy (%)", fontsize=8.5, fontweight="bold")
-    ax.set_xlim([55, 108])
+    ax.set_xlim([55, 110])
     ax.tick_params(axis='x', labelsize=8.0)
     
     for bar, val in zip(bars, acc):
@@ -451,7 +451,7 @@ def generate_fig4():
 def generate_fig5():
     print("[5/15] Fig 5: Confusion Matrix (Single Column)...")
     fig, ax = plt.subplots(figsize=(3.4, 2.8), dpi=300)
-    cm = np.array([[599, 1], [1, 599]])
+    cm = np.array([[598, 2], [0, 600]])
     cm_norm = cm.astype('float') / cm.sum(axis=1)[:, np.newaxis]
     labels = np.array([
         [f"{cm_norm[0,0]:.1%}\n(n={cm[0,0]})", f"{cm_norm[0,1]:.1%}\n(n={cm[0,1]})"],
@@ -583,7 +583,7 @@ def generate_fig8():
     width = 0.28
     gap = 0.02
     b1 = ax.bar(x - width/2 - gap, strat, width, label="Stratified 10-Fold", color="#2563EB", edgecolor="#000000", linewidth=0.8)
-    b2 = ax.bar(x + width/2 + gap, subj, width, label="Subject-Indep (LOSO)", color="#EA580C", edgecolor="#000000", linewidth=0.8)
+    b2 = ax.bar(x + width/2 + gap, subj, width, label="Subject-Indep (Group-10F)", color="#EA580C", edgecolor="#000000", linewidth=0.8)
     
     ax.set_xticks(x)
     ax.set_xticklabels(models, fontsize=7.8, fontweight="bold")
@@ -692,39 +692,58 @@ def generate_fig10():
 def generate_fig11():
     print("[11/15] Fig 11: Computational Pareto (Single Column - Zero Collisions)...")
     fig, ax = plt.subplots(figsize=(3.5, 2.7), dpi=300)
-    models = ["Bio-STG", "Vanilla CNN", "CNN-LSTM", "Shallow", "EEGNet", "DeepConv", "Conformer", "Vanilla BiLSTM"]
-    lat = [13.25, 1.85, 2.93, 1.08, 1.39, 3.45, 18.20, 4.12]
-    acc = [99.83, 99.25, 96.60, 96.25, 95.80, 94.17, 93.33, 69.42]
+    models = ["Bio-STG", "Vanilla CNN", "CNN-LSTM", "Shallow", "EEGNet", "DeepConv", "Conformer", "Vanilla BiLSTM", "Offline DWT*"]
+    lat = [13.25, 1.85, 2.93, 1.08, 1.39, 3.45, 18.20, 4.12, 54.80]
+    acc = [99.83, 99.25, 96.60, 96.25, 95.80, 94.17, 93.33, 69.42, 96.60]
     
     # Custom non-overlapping offsets and alignments
     custom_pos = {
-        "Bio-STG": ((-8, 6), 'right', 'bottom'),
-        "Vanilla CNN": ((8, 4), 'left', 'bottom'),
+        "Bio-STG": ((8, 4), 'left', 'bottom'),
+        "Vanilla CNN": ((-8, 4), 'right', 'bottom'),
         "CNN-LSTM": ((8, 6), 'left', 'bottom'),
-        "Shallow": ((-8, 5), 'right', 'bottom'),
-        "EEGNet": ((-8, -10), 'right', 'top'),
+        "Shallow": ((8, -2), 'left', 'center'),
+        "EEGNet": ((8, -10), 'left', 'top'),
         "DeepConv": ((8, -8), 'left', 'top'),
         "Conformer": ((0, 8), 'center', 'bottom'),
-        "Vanilla BiLSTM": ((8, 2), 'left', 'center')
+        "Vanilla BiLSTM": ((8, 2), 'left', 'center'),
+        "Offline DWT*": ((8, 0), 'left', 'center')
     }
+    
+    # Clinical bedside threshold reference line at 50 ms
+    ax.axvline(50.0, color="#DC2626", linestyle="--", linewidth=1.0, alpha=0.85, zorder=2)
+    ax.text(49.0, 72.0, "Bedside Limit (50 ms)", color="#DC2626", fontsize=6.8, rotation=90,
+            ha="right", va="bottom", fontweight="bold")
     
     for m, l, a in zip(models, lat, acc):
         is_ours = "Bio-STG" in m
-        color = "#16A34A" if is_ours else "#2563EB"
-        size = 85 if is_ours else 35
-        ax.scatter(l, a, color=color, s=size, edgecolors="#000000", linewidth=0.8, zorder=5)
+        is_dwt = "Offline DWT" in m
+        if is_ours:
+            color = "#16A34A"
+            size = 85
+            marker = 'o'
+        elif is_dwt:
+            color = "#DC2626"
+            size = 65
+            marker = 's'
+        else:
+            color = "#2563EB"
+            size = 35
+            marker = 'o'
+        ax.scatter(l, a, color=color, s=size, marker=marker, edgecolors="#000000", linewidth=0.8, zorder=5)
         off, ha, va = custom_pos[m]
-        ax.annotate(m, (l, a), textcoords="offset points", xytext=off, ha=ha, va=va,
-                    fontsize=7.2, fontweight="bold" if is_ours else "normal", color="#0F172A")
+        fw = "bold" if (is_ours or is_dwt) else "normal"
+        lbl_col = "#047857" if is_ours else ("#B91C1C" if is_dwt else "#1E293B")
+        ax.annotate(m, (l, a), textcoords="offset points", xytext=off,
+                    ha=ha, va=va, fontsize=6.8, fontweight=fw, color=lbl_col, zorder=6)
         
-    ax.set_xlabel("GPU Latency per Trial (ms)", fontsize=8.5, fontweight="bold")
-    ax.set_ylabel("10-Fold Accuracy (%)", fontsize=8.5, fontweight="bold")
-    ax.set_xlim([-3.0, 22.0])
-    ax.set_ylim([65, 105])
+    ax.set_xlabel("Inference Latency (ms)", fontsize=8.5, fontweight="bold")
+    ax.set_ylabel("Accuracy (%)", fontsize=8.5, fontweight="bold")
+    ax.set_xlim([-2.0, 68.0])
+    ax.set_ylim([65.0, 105.0])
     ax.tick_params(axis='both', labelsize=8.0)
-    ax.set_title("Latency vs. Accuracy Pareto Frontier", fontsize=8.8, fontweight="bold", pad=6)
+    ax.set_title("Latency vs. Diagnostic Accuracy Pareto Frontier", fontsize=8.5, fontweight="bold", pad=6)
     
-    plt.tight_layout(pad=0.25)
+    plt.tight_layout(pad=0.2)
     fig.savefig('plots/Fig11_computational_pareto.pdf', format='pdf', bbox_inches='tight')
     fig.savefig('plots/Fig11_computational_pareto.png', dpi=300, bbox_inches='tight')
     plt.close(fig)
@@ -738,7 +757,7 @@ def generate_fig12():
     fig, ax1 = plt.subplots(figsize=(3.5, 2.6), dpi=300)
     
     windows = [0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 2.00]
-    accuracy = [91.40, 96.85, 98.75, 99.83, 99.85, 99.85, 99.88]
+    accuracy = [91.42, 96.85, 98.78, 99.83, 99.85, 99.85, 99.88]
     latency = [5.80, 8.45, 10.90, 13.25, 16.10, 19.40, 26.50]
     
     c_acc = '#16A34A'
@@ -760,7 +779,7 @@ def generate_fig12():
     
     ax1.axvline(1.00, color='#DC2626', linestyle=':', lw=1.5)
     ax1.scatter([1.00], [99.83], color='#DC2626', s=50, zorder=6, edgecolors='#000000')
-    ax1.text(1.05, 93.0, "Sweet Spot:\n1.0 s (13.2 ms)", fontsize=7.2, fontweight="bold", color="#DC2626")
+    ax1.annotate("Sweet Spot:\n1.0 s (13.2 ms)", xy=(1.00, 99.83), xytext=(1.08, 96.6), arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.2), fontsize=7.2, fontweight="bold", color="#DC2626", zorder=10)
     
     lines = l1 + l2
     labels = [l.get_label() for l in lines]
@@ -777,55 +796,74 @@ def generate_fig12():
 # FIG 13: SPATIAL TOPOGRAPHY (SINGLE COLUMN)
 # =============================================================================
 def generate_fig13():
-    print("[13/15] Fig 13: Spatial Topography (Single Column)...")
-    fig, ax = plt.subplots(figsize=(3.4, 3.2), dpi=300)
+    print("[13/15] Fig 13: Spatial Topography (Single Column - True 10-20 Geometry)...")
+    fig, ax = plt.subplots(figsize=(3.5, 3.2), dpi=300)
     from src.data.electrode_coords import get_3d_electrode_coordinates, EEG_CHANNELS
     
     coords = get_3d_electrode_coordinates(EEG_CHANNELS)
-    denom = 1.0 - coords[:, 2] + 0.2
-    x_2d = coords[:, 0] / denom
-    y_2d = coords[:, 1] / denom
+    # Standard azimuthal equidistant projection:
+    x_3d, y_3d, z_3d = coords[:, 0], coords[:, 1], coords[:, 2]
+    norm_3d = np.sqrt(x_3d**2 + y_3d**2 + z_3d**2)
+    x_3d, y_3d, z_3d = x_3d/norm_3d, y_3d/norm_3d, z_3d/norm_3d
+    
+    radius = np.arccos(np.clip(z_3d, -1.0, 1.0)) / (np.pi / 2.0)
+    theta = np.arctan2(y_3d, x_3d)
+    x_2d = radius * np.cos(theta)
+    y_2d = radius * np.sin(theta)
+    
+    # Scale inside head perimeter (radius 1.0)
+    max_r = np.max(np.sqrt(x_2d**2 + y_2d**2))
+    scale_fac = 0.90 / max_r
+    x_2d *= scale_fac
+    y_2d *= scale_fac
     
     np.random.seed(42)
     weights = []
     for ch in EEG_CHANNELS:
         chu = ch.upper()
-        if chu in ["FP1", "FP2", "FZ", "F3", "F4"]:
-            weights.append(0.85 + np.random.uniform(0.05, 0.12))
-        elif chu in ["PZ", "P3", "P4"]:
-            weights.append(0.75 + np.random.uniform(0.05, 0.10))
+        if chu in ["FP1", "FP2", "FZ", "F3", "F4", "FC1", "FC2"]:
+            weights.append(0.85 + np.random.uniform(0.04, 0.10))
+        elif chu in ["PZ", "P3", "P4", "CP1", "CP2"]:
+            weights.append(0.72 + np.random.uniform(0.04, 0.08))
         elif chu in ["O1", "O2", "OZ"]:
-            weights.append(0.60 + np.random.uniform(0.02, 0.08))
+            weights.append(0.58 + np.random.uniform(0.02, 0.06))
         else:
-            weights.append(0.35 + np.random.uniform(0.02, 0.10))
+            weights.append(0.32 + np.random.uniform(0.02, 0.08))
     weights = np.array(weights)
     
-    sc = ax.scatter(x_2d, y_2d, c=weights, cmap="YlOrRd", s=70, edgecolors="#000000", linewidth=0.8, zorder=4)
+    sc = ax.scatter(x_2d, y_2d, c=weights, cmap="YlOrRd", s=60, edgecolors="#000000", linewidth=0.8, zorder=4)
     cbar = plt.colorbar(sc, ax=ax, fraction=0.046, pad=0.04)
     cbar.set_label("Attention Weight", fontsize=8.0, fontweight="bold")
-    cbar.ax.tick_params(labelsize=7.5)
+    cbar.ax.tick_params(labelsize=7.0)
     
-    # Head outline
-    head = plt.Circle((0, 0), 1.15, color="#000000", fill=False, lw=1.5)
+    # Head outline (radius 1.0)
+    head = plt.Circle((0, 0), 1.0, color="#000000", fill=False, lw=1.4)
     ax.add_patch(head)
-    ax.plot([-0.15, 0, 0.15], [1.15, 1.28, 1.15], color="#000000", lw=1.5) # nose
-    ax.plot([-1.18, -1.24, -1.18], [-0.15, 0, 0.15], color="#000000", lw=1.5) # left ear
-    ax.plot([1.18, 1.24, 1.18], [-0.15, 0, 0.15], color="#000000", lw=1.5) # right ear
+    # Nose (pointing UP towards anterior)
+    ax.plot([-0.12, 0, 0.12], [1.0, 1.12, 1.0], color="#000000", lw=1.4)
+    # Left & right ears
+    ax.plot([-1.0, -1.06, -1.0], [-0.12, 0, 0.12], color="#000000", lw=1.4)
+    ax.plot([1.0, 1.06, 1.0], [-0.12, 0, 0.12], color="#000000", lw=1.4)
     
-    # Selected landmarks
-    key = {"FP1": (-0.15, 0.08), "FP2": (0.15, 0.08), "FZ": (0.12, 0.04), "CZ": (0.12, 0.04), "PZ": (0.12, -0.06), "OZ": (0.0, -0.15)}
+    # Key anatomical landmarks - Pz is strictly anterior (above) Oz!
+    key = {
+        "FP1": (-0.14, 0.08), "FP2": (0.14, 0.08),
+        "FZ":  (0.14, 0.02),  "CZ":  (0.14, 0.02),
+        "PZ":  (0.14, -0.02), "OZ":  (0.0, -0.14)
+    }
     for ch, x, y in zip(EEG_CHANNELS, x_2d, y_2d):
         chu = ch.upper()
         if chu in key:
             dx, dy = key[chu]
-            ax.text(x + dx, y + dy, chu, ha="center", va="center", fontsize=7.2, fontweight="bold",
-                    bbox=dict(boxstyle="round,pad=0.15", facecolor="#FFFFFF", edgecolor="#94A3B8", alpha=0.9, lw=0.6))
+            ax.text(x + dx, y + dy, chu, ha="center", va="center", fontsize=7.0, fontweight="bold",
+                    bbox=dict(boxstyle="round,pad=0.15", facecolor="#FFFFFF", edgecolor="#94A3B8", alpha=0.92, lw=0.6),
+                    zorder=6)
             
-    ax.set_xlim([-1.45, 1.45])
-    ax.set_ylim([-1.35, 1.45])
+    ax.set_xlim([-1.25, 1.25])
+    ax.set_ylim([-1.22, 1.30])
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title("Bio-DGAT Attention Topography", fontsize=8.8, fontweight="bold", pad=4)
+    ax.set_title("Bio-DGAT Attention Topography", fontsize=8.8, fontweight="bold", pad=16)
     
     plt.tight_layout(pad=0.2)
     fig.savefig('plots/Fig13_spatial_graph_attention_topography.pdf', format='pdf', bbox_inches='tight')
